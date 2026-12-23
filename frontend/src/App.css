@@ -8,6 +8,44 @@ h1 {
   margin-bottom: 24px;
 }
 
+/* Summary cards */
+.summary {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  flex: 1;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.summary-card:hover {
+  border-color: #1f3864;
+}
+
+.summary-card.active {
+  border-color: #1f3864;
+  background: #eef3fb;
+}
+
+.summary-card .count {
+  font-size: 26px;
+  font-weight: bold;
+  color: #1f3864;
+}
+
+.summary-card .label {
+  font-size: 13px;
+  color: #555;
+}
+
+/* Add form */
 .form {
   background: white;
   border: 1px solid #ddd;
@@ -46,6 +84,7 @@ h1 {
   margin-top: 4px;
 }
 
+/* Buttons */
 button {
   background: #1f3864;
   color: white;
@@ -60,6 +99,74 @@ button:hover {
   background: #2c4f8f;
 }
 
+button:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+.delete-btn {
+  background: #b00020;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+.delete-btn:hover {
+  background: #d1002a;
+}
+
+.clear-btn {
+  background: #777;
+}
+
+.clear-btn:hover {
+  background: #555;
+}
+
+.retry-btn {
+  background: #a00000;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+/* Error banner */
+.error {
+  background: #ffe0e0;
+  color: #a00000;
+  padding: 10px 12px;
+  border-radius: 4px;
+}
+
+.error-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* Filter bar */
+.filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filters input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.filters select {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  background: white;
+}
+
+/* Table */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -81,13 +188,6 @@ th {
 .empty {
   text-align: center;
   color: #777;
-}
-
-.error {
-  background: #ffe0e0;
-  color: #a00000;
-  padding: 10px 12px;
-  border-radius: 4px;
 }
 
 .status-select {
@@ -120,14 +220,4 @@ th {
 
 a {
   color: #1f3864;
-}
-
-.delete-btn {
-  background: #b00020;
-  padding: 4px 12px;
-  font-size: 13px;
-}
-
-.delete-btn:hover {
-  background: #d1002a;
 }
