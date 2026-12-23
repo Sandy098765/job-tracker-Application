@@ -1,9 +1,20 @@
 package com.jobtracker.backend;
 
 import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/applications")
@@ -11,9 +22,11 @@ import java.util.List;
 public class JobApplicationController {
 
     private final JobApplicationRepository repo;
+    private final ResumeStorageService storage;
 
-    public JobApplicationController(JobApplicationRepository repo) {
+    public JobApplicationController(JobApplicationRepository repo, ResumeStorageService storage) {
         this.repo = repo;
+        this.storage = storage;
     }
 
     @GetMapping
@@ -38,6 +51,10 @@ public class JobApplicationController {
 
     @PostMapping
     public JobApplication create(@Valid @RequestBody JobApplication app) {
+        // Never trust the client for these fields
+        app.setId(null);
+        app.setResumeFileName(null);
+        app.setResumeStoredName(null);
         return repo.save(app);
     }
 
@@ -56,8 +73,57 @@ public class JobApplicationController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!repo.existsById(id)) return ResponseEntity.notFound().build();
+        Optional<JobApplication> found = repo.findById(id);
+        if (found.isEmpty()) return ResponseEntity.notFound().build();
+        storage.delete(found.get().getResumeStoredName());   // remove the resume file too
         repo.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Upload (or replace) the resume for one application
+    @PostMapping("/{id}/resume")
+    public ResponseEntity<?> uploadResume(@PathVariable Long id,
+                                          @RequestParam("file") MultipartFile file) {
+        Optional<JobApplication> found = repo.findById(id);
+        if (found.isEmpty()) return ResponseEntity.notFound().build();
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("file", "Please choose a file"));
+        }
+        try {
+            String storedName = storage.save(file);
+
+            JobApplication app = found.get();
+            storage.delete(app.getResumeStoredName());       // remove the old one if replacing
+
+            String shownName = StringUtils.getFilename(file.getOriginalFilename());
+            if (shownName == null || shownName.isBlank()) shownName = "resume";
+
+            app.setResumeStoredName(storedName);
+            app.setResumeFileName(shownName);
+            return ResponseEntity.ok(repo.save(app));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("file", e.getMessage()));
+        } catch (IOException e) {
+            return ResponseEntity.internalServerError().body(Map.of("file", "Could not save the file"));
+        }
+    }
+
+    // Download the resume of one application
+    @GetMapping("/{id}/resume")
+    public ResponseEntity<Resource> downloadResume(@PathVariable Long id) {
+        JobApplication app = repo.findById(id).orElse(null);
+        if (app == null || app.getResumeStoredName() == null) {
+            return ResponseEntity.notFound().build();
+        }
+        Resource file = storage.load(app.getResumeStoredName());
+        if (file == null) return ResponseEntity.notFound().build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(app.getResumeFileName(), StandardCharsets.UTF_8)
+                                .build().toString())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(file);
     }
 }

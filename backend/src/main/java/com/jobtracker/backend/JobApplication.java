@@ -22,4 +22,7 @@ public class JobApplication {
     private String status;       // Applied, Interview, Offer, Rejected
     private LocalDate appliedDate;
     private String notes;
+
+    private String resumeFileName;    // name the user sees, e.g. Resume_Java.pdf
+    private String resumeStoredName;  // name of the file on disk
 }

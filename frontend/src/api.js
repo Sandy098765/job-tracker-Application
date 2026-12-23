@@ -25,3 +25,13 @@ export const updateApplication = (id, application) => {
 export const deleteApplication = (id) => {
   return axios.delete(`${API_URL}/${id}`);
 };
+
+// POST: upload (or replace) the resume file of one application
+export const uploadResume = (id, file) => {
+  const data = new FormData();
+  data.append("file", file); // "file" must match @RequestParam("file") in the backend
+  return axios.post(`${API_URL}/${id}/resume`, data);
+};
+
+// The address the browser opens to download a resume
+export const resumeUrl = (id) => `${API_URL}/${id}/resume`;
